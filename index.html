@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <title>Tilføj spillere</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrapper">
+    <h1>Tilføj spillere</h1>
+
+    <div id="playersBox">
+        <input id="playerInput" type="text" placeholder="Skriv navn og tryk Tilføj">
+        <button id="addPlayerBtn">Tilføj</button>
+
+        <ul id="playerList"></ul>
+
+        <div style="margin-top:12px;">
+            <button id="startBtn" class="startBtn">Start spillet</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const MAX_PLAYERS = 8;
+        var players = [];
+        var input = document.getElementById("playerInput");
+        var list = document.getElementById("playerList");
+        var addBtn = document.getElementById("addPlayerBtn");
+        var startBtn = document.getElementById("startBtn");
+
+        function renderList() {
+            list.innerHTML = "";
+            for (var i = 0; i < players.length; i++) {
+                (function(index){
+                    var li = document.createElement("li");
+                    li.textContent = players[index] + " ";
+                    var btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "removeBtn";
+                    btn.textContent = "Fjern";
+                    btn.onclick = function() {
+                        players.splice(index, 1);
+                        renderList();
+                    };
+                    li.appendChild(btn);
+                    list.appendChild(li);
+                })(i);
+            }
+
+            // opdater knap-tilstand og tæller
+            const addDisabled = players.length >= MAX_PLAYERS;
+            addBtn.disabled = addDisabled;
+            input.disabled = addDisabled;
+
+            let counter = document.getElementById('playerCounter');
+            if (!counter) {
+                counter = document.createElement('div');
+                counter.id = 'playerCounter';
+                counter.style.marginTop = '8px';
+                document.getElementById('playersBox').appendChild(counter);
+            }
+            counter.textContent = `${players.length} / ${MAX_PLAYERS} spillere`;
+        }
+
+        addBtn.onclick = function() {
+            var name = input.value || "";
+            name = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase().trim();
+            if (name.length > 0 && players.length < MAX_PLAYERS) {
+                players.push(name);
+                input.value = "";
+                renderList();
+                input.focus();
+            }
+        };
+
+        input.addEventListener("keydown", function(e){
+            if (e.key === "Enter") {
+                e.preventDefault();
+                addBtn.click();
+            }
+        });
+
+        startBtn.addEventListener('click', function() {
+            localStorage.setItem('players', JSON.stringify(players));
+            window.location.href = 'game.html';
+        });
+
+
+        try {
+            var saved = JSON.parse(localStorage.getItem('players') || '[]');
+            if (Array.isArray(saved) && saved.length) {
+                players = saved.slice(0, MAX_PLAYERS);
+            }
+        } catch (e) {
+            players = [];
+        }
+        renderList();
+    })();
+</script>
+</body>
+</html>
